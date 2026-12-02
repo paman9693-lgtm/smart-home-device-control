@@ -1,9 +1,10 @@
 from django.test import TestCase
+from django.urls import reverse
 
 
 class CalculatorTests(TestCase):
     def test_homepage_loads(self):
-        response = self.client.get('/')
+        response = self.client.get(reverse('calculator:calculate'))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Calculator')
@@ -19,7 +20,7 @@ class CalculatorTests(TestCase):
         for operation, expected in cases:
             with self.subTest(operation=operation):
                 response = self.client.post(
-                    '/',
+                    reverse('calculator:calculate'),
                     {
                         'first_number': '3',
                         'operation': operation,
@@ -32,7 +33,7 @@ class CalculatorTests(TestCase):
 
     def test_division_by_zero_shows_validation_error(self):
         response = self.client.post(
-            '/',
+            reverse('calculator:calculate'),
             {
                 'first_number': '3',
                 'operation': 'divide',
@@ -53,7 +54,7 @@ class CalculatorTests(TestCase):
         for first_number, operation, second_number, expected in cases:
             with self.subTest(expected=expected):
                 response = self.client.post(
-                    '/',
+                    reverse('calculator:calculate'),
                     {
                         'first_number': first_number,
                         'operation': operation,
@@ -65,7 +66,7 @@ class CalculatorTests(TestCase):
 
     def test_invalid_operation_is_rejected(self):
         response = self.client.post(
-            '/',
+            reverse('calculator:calculate'),
             {
                 'first_number': '3',
                 'operation': 'power',

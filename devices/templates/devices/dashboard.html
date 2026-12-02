@@ -1,0 +1,125 @@
+{% load static %}
+<!doctype html>
+<html lang="hi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Apne electronic devices ka on/off status manage karein.">
+    <title>Smart Home | Device Control</title>
+    <link rel="stylesheet" href="{% static 'devices/style.css' %}">
+</head>
+<body>
+    <main class="shell">
+        <header class="topbar">
+            <a class="brand" href="{% url 'devices:dashboard' %}">
+                <span class="brand-mark" aria-hidden="true">S</span>
+                <span>smart<span class="brand-light">home</span></span>
+            </a>
+            <span class="demo-label"><span class="live-dot"></span> DEVICE DASHBOARD</span>
+        </header>
+
+        <section class="welcome">
+            <p class="eyebrow">HOME CONTROL</p>
+            <h1>Namaste, ghar ko control karein.</h1>
+            <p class="subtitle">Apne devices ka status ek hi jagah se manage karein.</p>
+        </section>
+
+        {% if messages %}
+            <div class="messages" role="status" aria-live="polite">
+                {% for message in messages %}
+                    <p class="message {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="stats" aria-label="Device summary">
+            <article class="stat-card">
+                <span class="stat-icon">▦</span>
+                <div><span class="stat-label">Total devices</span><strong>{{ device_count }}</strong></div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon active-icon">●</span>
+                <div><span class="stat-label">Abhi ON</span><strong>{{ on_count }}</strong></div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon off-icon">◷</span>
+                <div><span class="stat-label">Abhi OFF</span><strong>{{ off_count }}</strong></div>
+            </article>
+        </section>
+
+        <div class="content-grid">
+            <section class="panel devices-panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">YOUR HOME</p>
+                        <h2>Mere devices <span class="count-pill">{{ device_count }}</span></h2>
+                    </div>
+                </div>
+
+                {% if devices %}
+                    <div class="device-list">
+                        {% for device in devices %}
+                            <article class="device-card">
+                                <span class="device-symbol {{ device.category }}" aria-hidden="true">
+                                    {% if device.category == 'light' %}☼{% elif device.category == 'fan' %}✳{% elif device.category == 'tv' %}▣{% else %}⌂{% endif %}
+                                </span>
+                                <div class="device-info">
+                                    <h3>{{ device.name }}</h3>
+                                    <span class="device-type">{{ device.get_category_display }}</span>
+                                </div>
+                                <div class="device-state">
+                                    <span class="state-label {% if device.is_on %}is-on{% endif %}">
+                                        <span class="state-dot"></span>{% if device.is_on %}ON{% else %}OFF{% endif %}
+                                    </span>
+                                    <form method="post" action="{% url 'devices:set_device_state' device.pk %}">
+                                        {% csrf_token %}
+                                        {% if device.is_on %}
+                                            <button class="switch is-on" type="submit" name="action" value="off" aria-label="Turn {{ device.name }} off">
+                                                <span></span>
+                                            </button>
+                                        {% else %}
+                                            <button class="switch" type="submit" name="action" value="on" aria-label="Turn {{ device.name }} on">
+                                                <span></span>
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <span class="empty-icon">⌂</span>
+                        <h3>Abhi koi device nahi hai</h3>
+                        <p>Shuru karne ke liye apna pehla device add karein.</p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <aside class="panel add-panel">
+                <p class="eyebrow">GET STARTED</p>
+                <h2>Naya device add karein</h2>
+                <p class="form-intro">Apne home dashboard mein ek device jodein.</p>
+                <form method="post" class="add-form">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="field">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% for error in field.errors %}
+                                <p class="error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <p class="error">{{ error }}</p>
+                    {% endfor %}
+                    <button class="add-button" type="submit"><span aria-hidden="true">+</span> Device add karein</button>
+                </form>
+                <p class="demo-note">Note: Yeh dashboard app mein status save karta hai. Real appliance control ke liye IoT/hardware connection chahiye.</p>
+            </aside>
+        </div>
+        <footer>Smart Home Control <span>·</span> Django application</footer>
+    </main>
+</body>
+</html>
